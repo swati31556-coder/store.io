@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#15803d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>किराना साथी — स्मार्ट किराना स्टोर</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#15803d;--green-dark:#14532d;--green-light:#dcfce7;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --red:#dc2626;--red-light:#fee2e2;
+  --ink:#14231a;--muted:#6b7c70;--line:#e3e8e0;--bg:#f4f7f2;--card:#fff;
+  --radius:16px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans Devanagari','Noto Sans',sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4;
+  overscroll-behavior-y:none;
+}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:96px;position:relative}
+
+/* ---------- HEADER ---------- */
+#topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 16px;
+  background:linear-gradient(135deg,#15803d,#166534);
+  color:#fff;border-bottom-left-radius:22px;border-bottom-right-radius:22px;
+  box-shadow:0 6px 20px rgba(21,128,61,.28);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:42px;height:42px;border-radius:13px;background:#fff;color:var(--green);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:0 0 auto;
+}
+.shop-name{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.date{font-size:11px;opacity:.85;font-weight:600}
+.icon-btn{
+  background:rgba(255,255,255,.16);border:0;color:#fff;font-size:18px;
+  width:40px;height:40px;border-radius:12px;cursor:pointer;flex:0 0 auto;
+}
+
+/* ---------- VIEW ---------- */
+#view{padding:16px}
+
+/* ---------- CARDS / STATS ---------- */
+.card{background:var(--card);border-radius:var(--radius);padding:14px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(20,35,26,.06)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.stat .label{font-size:12px;color:var(--muted);font-weight:700}
+.stat .value{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.section-title{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:20px 0 8px}
+.muted{color:var(--muted)}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;
+  font-family:inherit;cursor:pointer;background:#e8ede6;color:var(--ink);
+  transition:transform .08s;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 3px 12px rgba(21,128,61,.3)}
+.btn-danger{background:var(--red-light);color:var(--red)}
+.btn-block{width:100%}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:10px}
+
+/* ---------- BADGES ---------- */
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
+.b-green{background:var(--green-light);color:var(--green-dark)}
+.b-amber{background:var(--amber-light);color:#92400e}
+.b-red{background:var(--red-light);color:#991b1b}
+
+/* ---------- ROWS ---------- */
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+
+/* ---------- INPUTS ---------- */
+label.field{display:block;margin-bottom:12px}
+label.field span{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+input,select,textarea{
+  width:100%;font-family:inherit;font-size:16px;padding:12px;
+  border:1.5px solid var(--line);border-radius:12px;background:#fbfdfa;color:var(--ink);outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--green);background:#fff}
+
+/* ---------- PRODUCT GRID ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prod{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;
+  text-align:left;font-family:inherit;cursor:pointer;position:relative;overflow:hidden;
+  transition:transform .08s;
+}
+.prod:active{transform:scale(.97)}
+.prod .pname{font-weight:700;font-size:14px;padding-right:26px}
+.prod .pprice{color:var(--green);font-weight:800;font-size:15px;margin-top:4px}
+.prod .pstock{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* ---------- CART BAR ---------- */
+.cartbar{
+  position:fixed;bottom:74px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 24px);max-width:536px;
+  background:var(--green);color:#fff;border-radius:16px;padding:14px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 8px 24px rgba(21,128,61,.38);z-index:25;
+  cursor:pointer;border:0;font-family:inherit;font-size:15px;font-weight:800;
+}
+
+/* ---------- FAB ---------- */
+#fab{
+  position:fixed;bottom:88px;right:16px;width:56px;height:56px;border-radius:50%;
+  background:var(--green);color:#fff;font-size:28px;border:0;display:none;
+  align-items:center;justify-content:center;cursor:pointer;z-index:28;
+  box-shadow:0 6px 20px rgba(21,128,61,.42);font-family:inherit;
+}
+@media(min-width:560px){#fab{right:calc(50% - 264px)}}
+
+/* ---------- TABBAR ---------- */
+#tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);
+  background:#fff;border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  z-index:30;box-shadow:0 -2px 14px rgba(20,35,26,.07);
+}
+.tab{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 4px;border-radius:12px;background:none;border:0;
+  font-family:inherit;font-size:11px;font-weight:800;color:var(--muted);cursor:pointer;
+}
+.tab .ic{font-size:20px;line-height:1}
+.tab.active{color:var(--green);background:var(--green-light)}
+
+/* ---------- SHEETS ---------- */
+.sheet-backdrop{
+  position:fixed;inset:0;background:rgba(10,20,14,.5);z-index:60;
+  display:flex;align-items:flex-end;justify-content:center;animation:fade .15s;
+}
+.sheet{
+  width:100%;max-width:560px;background:#fff;border-radius:22px 22px 0 0;
+  max-height:88vh;overflow-y:auto;
+  padding:8px 16px calc(24px + env(safe-area-inset-bottom));
+  animation:up .22s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet-head{
+  position:sticky;top:0;background:#fff;padding:12px 0 10px;
+  display:flex;align-items:center;justify-content:space-between;z-index:2;
+}
+.sheet-title{font-size:18px;font-weight:800}
+
+/* ---------- TOAST ---------- */
+#toast{
+  position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:#14231a;color:#fff;padding:10px 18px;border-radius:999px;
+  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;
+  z-index:100;max-width:90%;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- MISC ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;padding:8px 14px;border-radius:999px;
+  background:#e8ede6;border:0;font-family:inherit;font-size:13px;font-weight:700;
+  cursor:pointer;color:var(--ink);
+}
+.chip.active{background:var(--green);color:#fff}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo">कि</div>
+      <div>
+        <div class="shop-name" id="shopName">मेरा किराना स्टोर</div>
+        <div class="date" id="todayDate"></div>
+      </div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="सेटिंग">⚙️</button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="tabbar">
+    <button class="tab" data-tab="today"><span class="ic">🏠</span>आज</button>
+    <button class="tab" data-tab="billing"><span class="ic">🧾</span>बिल</button>
+    <button class="tab" data-tab="stock"><span class="ic">📦</span>स्टॉक</button>
+    <button class="tab" data-tab="udhaar"><span class="ic">👥</span>उधार</button>
+  </nav>
+
+  <button id="fab">+</button>
+</div>
+
+<div id="sheetRoot"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   किराना साथी — Smart Kirana Store
+   ============================================================ */
+
+/* ---------------- utils ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) {
+    for (const k in attrs) {
+      const v = attrs[k];
+      if (k === 'class') e.className = v;
+      else if (k === 'style') e.style.cssText = v;
+      else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (k === 'html') e.innerHTML = v;
+      else if (v !== null && v !== undefined && v !== false) e.setAttribute(k, v);
+    }
+  }
+  for (const kid of kids.flat()) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    e.appendChild(typeof kid === 'string' || typeof kid === 'number'
+      ? document.createTextNode(String(kid)) : kid);
+  }
+  return e;
+}
+
+const fmt = n => '₹' + Math.round(Number(n) || 0).toLocaleString('en-IN');
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+function daysFromNow(d) {
+  const t = new Date();
+  t.setDate(t.getDate() + d);
+  return t.toISOString().slice(0, 10);
+}
+function daysUntil(iso) {
+  if (!iso) return null;
+  const a = new Date(iso + 'T00:00:00');
+  const b = new Date();
+  b.setHours(0, 0, 0, 0);
+  return Math.round((a - b) / 864e5);
+}
+function field(label, input) {
+  return h('label', { class: 'field' }, h('span', {}, label), input);
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+
+/* ---------------- state ---------------- */
+const KEY = 'kirana_saathi_v1';
+
+function seedProduct(name, unit, price, cost, qty, min, expDays) {
+  return {
+    id: uid(), name, unit, price, cost, minStock: min,
+    batches: [{ qty, expiry: expDays == null ? null : daysFromNow(expDays), cost }]
+  };
+}
+
+function defaultState() {
+  return {
+    shop: { name: 'मेरा किराना स्टोर' },
+    products: [
+      seedProduct('आटा 5kg', 'पैक', 300, 260, 8, 3, 180),
+      seedProduct('चीनी 1kg', 'पैक', 45, 40, 12, 5, 365),
+      seedProduct('चावल 1kg', 'पैक', 60, 52, 15, 5, 365),
+      seedProduct('तूर दाल 1kg', 'पैक', 120, 105, 6, 4, 200),
+      seedProduct('सरसों तेल 1L', 'बोतल', 140, 125, 4, 3, 300),
+      seedProduct('दूध 500ml', 'पैक', 30, 27, 10, 5, 2),
+      seedProduct('बिस्किट', 'पैक', 20, 16, 25, 10, 90),
+      seedProduct('साबुन', 'पैक', 45, 38, 9, 4, 400)
+    ],
+    customers: [],
+    sales: [],
+    ledger: [],
+    tab: 'today'
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && Array.isArray(s.products)) return s;
+    }
+  } catch (e) {}
+  return defaultState();
+}
+let S = loadState();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+/* ---------------- domain helpers ---------------- */
+const getProd = id => S.products.find(p => p.id === id);
+const getCust = id => S.customers.find(c => c.id === id);
+const prodStock = p => p.batches.reduce((a, b) => a + b.qty, 0);
+
+function addStock(p, qty, expiry, cost) {
+  p.batches.push({
+    qty: Number(qty),
+    expiry: expiry || null,
+    cost: Number(cost) || p.cost || 0
+  });
+}
+
+function deductStock(p, qty) {
+  // FIFO by earliest expiry
+  const bs = p.batches.slice().sort((a, b) => {
+    const ea = a.expiry ? new Date(a.expiry).getTime() : Infinity;
+    const eb = b.expiry ? new Date(b.expiry).getTime() : Infinity;
+    return ea - eb;
+  });
+  let left = qty;
+  for (const b of bs) {
+    if (left <= 0) break;
+    const take = Math.min(b.qty, left);
+    b.qty -= take;
+    left -= take;
+  }
+  p.batches = p.batches.filter(b => b.qty > 0);
+}
+
+function balanceOf(cid) {
+  return S.ledger
+    .filter(e => e.customerId === cid)
+    .reduce((a, e) => a + (e.type === 'credit' ? e.amount : -e.amount), 0);
+}
+function totalPending() {
+  return S.customers.reduce((a, c) => a + Math.max(0, balanceOf(c.id)), 0);
+}
+function findOrCreateCustomer(name, phone) {
+  let c = S.customers.find(
+    x => x.name.trim().toLowerCase() === name.trim().toLowerCase()
+  );
+  if (!c) {
+    c = { id: uid(), name: name.trim(), phone: phone || '', creditLimit: 0 };
+    S.customers.push(c);
+  }
+  return c;
+}
+
+/* ---------------- sheets ---------------- */
+function openSheet(title, contentNode) {
+  const root = $('#sheetRoot');
+  root.innerHTML = '';
+  const backdrop = h('div', {
+    class: 'sheet-backdrop',
+    onclick: e => { if (e.target === backdrop) closeSheet(); }
+  },
+    h('div', { class: 'sheet' },
+      h('div', { class: 'sheet-head' },
+        h('div', { class: 'sheet-title' }, title),
+        h('button', {
+          class: 'btn btn-sm',
+          onclick: closeSheet
+        }, 'बंद ✕')
+      ),
+      contentNode
+    )
+  );
+  root.appendChild(backdrop);
+}
+function closeSheet() { $('#sheetRoot').innerHTML = ''; }
+
+/* ============================================================
+   TODAY TAB
+   ============================================================ */
+function reorderSuggestions() {
+  const cutoff = Date.now() - 7 * 864e5;
+  const out = [];
+  S.products.forEach(p => {
+    let qty = 0;
+    S.sales.forEach(s => {
+      if (s.ts < cutoff) return;
+      s.items.forEach(it => { if (it.productId === p.id) qty += it.qty; });
+    });
+    const avg = qty / 7;
+    const stock = prodStock(p);
+    if (avg <= 0) {
+      if (stock <= p.minStock) {
+        out.push({ p, avg, daysLeft: null, urgency: 'LOW', reorder: Math.max(1, p.minStock * 2 - stock) });
+      }
+      return;
+    }
+    const daysLeft = stock / avg;
+    if (daysLeft < 5) {
+      const reorder = Math.max(1, Math.ceil(avg * 7 - stock));
+      const urgency = daysLeft < 2 ? 'HIGH' : daysLeft < 4 ? 'MEDIUM' : 'LOW';
+      out.push({ p, avg, daysLeft, urgency, reorder });
+    }
+  });
+  const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+  out.sort((a, b) => rank[a.urgency] - rank[b.urgency]);
+  return out;
+}
+
+function renderToday() {
+  const wrap = h('div');
+
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const todaySales = S.sales.filter(s => s.ts >= start.getTime());
+  const salesTotal = todaySales.reduce((a, s) => a + s.total, 0);
+  const profitTotal = todaySales.reduce((a, s) => a + s.profit, 0);
+
+  wrap.appendChild(h('div', { class: 'stats' },
+    h('div', { class: 'stat' },
+      h('div', { class: 'label' }, 'आज की बिक्री'),
+      h('div', { class: 'value' }, fmt(salesTotal))),
+    h('div', { class: 'stat' },
+      h('div', { class: 'label' }, 'आज का मुनाफ़ा'),
+      h('div', { class: 'value', style: 'color:var(--green)' }, fmt(profitTotal))),
+    h('div', { class: 'stat' },
+      h('div', { class: 'label' }, 'आज के बिल'),
+      h('div', { class: 'value' }, String(todaySales.length))),
+    h('div', { class: 'stat' },
+      h('div', { class: 'label' }, 'बकाया उधार'),
+      h('div', { class: 'value', style: 'color:var(--amber)' }, fmt(totalPending())))
+  ));
+
+  /* ---- alerts ---- */
+  const out = [], low = [], expiring = [];
+  S.products.forEach(p => {
+    const st = prodStock(p);
+    if (st === 0) out.push(p);
+    else if (st <= p.minStock) low.push(p);
+    p.batches.forEach(b => {
+      if (!b.expiry) return;
+      const d = daysUntil(b.expiry);
+      if (d !== null && d <= 7) expiring.push({ p, b, d });
+    });
+  });
+
+  if (out.length || low.length || expiring.length) {
+    wrap.appendChild(h('div', { class: 'section-title' }, '⚠️ ध्यान दें'));
+    const box = h('div', { class: 'card' });
+
+    out.forEach(p => {
+      box.appendChild(h('div', { class: 'row' },
+        h('div', { style: 'display:flex;gap:10px;align-items:center;min-width:0' },
+          h('div', { style: 'font-size:18px' }, '🔴'),
+          h('div', { style: 'min-width:0' },
+            h('div', { style: 'font-weight:700;font-size:14px' }, p.name),
+            h('div', { class: 'muted', style: 'font-size:12px' }, 'स्टॉक खत्म — तुरंत मंगाएं'))),
+        h('span', { class: 'badge b-red' }, 'खत्म')
+      ));
+    });
+
+    low.forEach(p => {
+      box.appendChild(h('div', { class: 'row' },
+        h('div', { style: 'display:flex;gap:10px;align-items:center;min-width:0' },
+          h('div', { style: 'font-size:18px' }, '🟡'),
+          h('div', { style: 'min-width:0' },
+            h('div', { style: 'font-weight:700;font-size:14px' }, p.name),
+            h('div', { class: 'muted', style: 'font-size:12px' },
+              'सिर्फ ' + prodStock(p) + ' ' + p.unit + ' बचा (चेतावनी: ' + p.minStock + ')'))),
+        h('span', { class: 'badge b-amber' }, 'कम')
+      ));
+    });
+
+    expiring.forEach(({ p, b, d }) => {
+      const txt = d < 0 ? (Math.abs(d) + ' दिन पहले एक्सपायर')
+        : d === 0 ? 'आज एक्सपायर'
+        : (d + ' दिन में एक्सपायर');
+      box.appendChild(h('div', { class: 'row' },
+        h('div', { style: 'display:flex;gap:10px;align-items:center;min-width:0' },
+          h('div', { style: 'font-size:18px' }, '⏳'),
+          h('div', { style: 'min-width:0' },
+            h('div', { style: 'font-weight:700;font-size:14px' }, p.name),
+            h('div', { class: 'muted', style: 'font-size:12px' }, b.qty + ' ' + p.unit + ' • ' + txt))),
+        h('span', { class: 'badge ' + (d <= 2 ? 'b-red' : 'b-amber') },
+          d <= 2 ? 'जल्दी' : 'ध्यान')
+      ));
+    });
+
+    wrap.appendChild(box);
+  }
+
+  /* ---- reorder suggestions ---- */
+  const sug = reorderSuggestions();
+  if (sug.length) {
+    wrap.appendChild(h('div', { class: 'section-title' }, '🤖 AI रीऑर्डर सुझाव'));
+    const box = h('div', { class: 'card' });
+    sug.slice(0, 6).forEach(s => {
+      const cls = s.urgency === 'HIGH' ? 'b-red' : s.urgency === 'MEDIUM' ? 'b-amber' : 'b-green';
+      const label = s.urgency === 'HIGH' ? 'तुरंत' : s.urgency === 'MEDIUM' ? 'जल्दी' : 'सामान्य';
+      box.appendChild(h('div', { class: 'row' },
+        h('div', { style: 'min-width:0' },
+          h('div', { style: 'font-weight:700;font-size:14px' }, s.p.name),
+          h('div', { class: 'muted', style: 'font-size:12px' },
+            s.daysLeft !== null
+              ? ('लगभग ' + Math.max(0, Math.floor(s.daysLeft)) + ' दिन का स्टॉक बचा')
+              : 'स्टॉक कम है') +
+            ' • मंगाएं: ' + s.reorder + ' ' + s.p.unit),
+        h('span', { class: 'badge ' + cls }, label)
+      ));
+    });
+    wrap.appendChild(box);
+  }
+
+  /* ---- recent sales ---- */
+  wrap.appendChild(h('div', { class: 'section-title' }, '🧾 हाल के बिल'));
+  const recent = S.sales.slice().sort((a, b) => b.ts - a.ts).slice(0, 6);
+  if (!recent.length) {
+    wrap.appendChild(h('div', { class: 'card muted', style: 'text-align:center;padding:22px' },
+      'अभी तक कोई बिल नहीं बना। "बिल" टैब से शुरू करें।'));
+  } else {
+    const box = h('div', { class: 'card' });
+    recent.forEach(s => {
+      const modeTxt = s.mode === 'cash' ? 'नकद' : s.mode === 'upi' ? 'UPI' : 'उधार';
+      const modeCls = s.mode === 'udhar' ? 'b-amber' : 'b-green';
+      box.appendChild(h('div', { class: 'row' },
+        h('div', { style: 'min-width:0' },
+          h('div', { style: 'font-weight:700;font-size:14px' },
+            s.items.map(i => i.name).slice(0, 2).join(', ') +
+            (s.items.length > 2 ? ' +' + (s.items.length - 2) : '')),
+          h('div', { class: 'muted', style: 'font-size:11px' },
+            new Date(s.ts).toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' }))),
+        h('div', { style: 'text-align:right' },
+          h('div', { style: 'font-weight:800' }, fmt(s.total)),
+          h('span', { class: 'badge ' + modeCls }, modeTxt))
+      ));
+    });
+    wrap.appendChild(box);
+  }
+
+  return wrap;
+}
+
+/* ============================================================
+   BILLING TAB
+   ============================================================ */
+let cart = {};
+let billSearch = '';
+let payMode = 'cash';
+let payCustomer = null;
+
+function addToCart(id) {
+  const p = getProd(id);
+  const cur = cart[id] || 0;
+  if (cur + 1 > prodStock(p)) {
+    toast('स्टॉक कम है — ' + p.name);
+    return;
+  }
+  cart[id] = cur + 1;
+  render();
+}
+
+function renderBilling() {
+  const wrap = h('div');
+
+  const search = h('input', {
+    type: 'search',
+    placeholder: '🔍 सामान खोजें…',
+    value: billSearch,
+    oninput: e => { billSearch = e.target.value; paintGrid(); }
+  });
+  wrap.appendChild(h('div', { style: 'margin-bottom:12px' }, search));
+
+  const gridWrap = h('div', { class: 'grid' });
+  wrap.appendChild(gridWrap);
+
+  function paintGrid() {
+    gridWrap.innerHTML = '';
+    const q = billSearch.trim().toLowerCase();
+    const list = S.products.filter(p => !q || p.name.toLowerCase().includes(q));
+    if (!list.length) {
+      gridWrap.appendChild(h('div', {
+        class: 'muted',
+        style: 'grid-column:1/-1;text-align:center;padding:28px'
+      }, 'कोई सामान नहीं मिला'));
+      return;
+    }
+    list.forEach(p => {
+      const st = prodStock(p);
+      const inCart = cart[p.id] || 0;
+      gridWrap.appendChild(h('button', {
+        class: 'prod',
+        onclick: () => addToCart(p.id)
+      },
+        h('div', { class: 'pname' }, p.name),
+        h('div', { class: 'pprice' }, fmt(p.price)),
+        h('div', { class: 'pstock' }, st > 0 ? ('स्टॉक: ' + st) : 'खत्म'),
+        inCart ? h('span', {
+          class: 'badge b-green',
+          style: 'position:absolute;top:8px;right:8px'
+        }, '×' + inCart) : null
+      ));
+    });
+  }
+  paintGrid();
+
+  const entries = Object.entries(cart);
+  if (entries.length) {
+    const total = entries.reduce((a, [id, q]) => a + getProd(id).price * q, 0);
+    const count = entries.reduce((a, [, q]) => a + q, 0);
+    wrap.appendChild(h('button', {
+      class: 'cartbar',
+      onclick: openCart
+    },
+      h('span', {}, count + ' सामान'),
+      h('span', {}, fmt(total) + '  →')
+    ));
+  }
+
+  return wrap;
+}
+
+function openCart() {
+  payMode = 'cash';
+  payCustomer = null;
+
+  const box = h('div');
+
+  function paint() {
+    box.innerHTML = '';
+    const entries = Object.entries(cart);
+
+    if (!entries.length) {
+      box.appendChild(h('div', {
+        class: 'muted',
+        style: 'padding:28px;text-align:center'
+      }, 'कार्ट खाली है'));
+      return;
+    }
+
+    let total = 0;
+
+    entries.forEach(([id, q]) => {
+      const p = getProd(id);
+      total += p.price * q;
+      box.appendChild(h('div', { class: 'row' },
+        h('div', { style: 'flex:1;min-width:0' },
+          h('div', { style: 'font-weight:700' }, p.name),
+          h('div', { class: 'muted', style: 'font-size:12px' },
+            fmt(p.price) + ' × ' + q + ' = ' + fmt(p.price * q))),
+        h('div', { style: 'display:flex;gap:6px;align-items:center' },
+          h('button', {
+            class: 'btn btn-sm',
+            onclick: () => {
+              cart[id]--;
+              if (cart[id] <= 0) delete cart[id];
+              paint();
+            }
+          }, '−'),
+          h('span', { style: 'font-weight:800;min-width:20px;text-align:center' }, String(q)),
+          h('button', {
+            class: 'btn btn-sm',
+            onclick: () => {
+              if (q + 1 > prodStock(p)) { toast('स्टॉक कम है'); return; }
+              cart[id]++;
+              paint();
+            }
+          }, '+')
+        )
+      ));
+    });
+
+    box.appendChild(h('div', {
+      class: 'row',
+      style: 'border-top:2px solid var(--line);border-bottom:0;margin-top:6px'
+    },
+      h('div', { style: 'font-weight:800;font-size:16px' }, 'कुल'),
+      h('div', { style: 'font-weight:800;font-size:20px;color:var(--green)' }, fmt(total))
+    ));
+
+    /* payment mode */
+    box.appendChild(h('div', { class: 'section-title' }, 'भुगतान का तरीका'));
+    const modeRow = h('div', { style: 'display:flex;gap:8px;margin-bottom:14px' });
+    [['cash', '💵 नकद'], ['upi', '📲 UPI'], ['udhar', '📒 उधार']].forEach(([m, label]) => {
+      modeRow.appendChild(h('button', {
+        class: 'chip' + (payMode === m ? ' active' : ''),
+        style: 'flex:1;justify-content:center',
+        onclick: () => { payMode = m; paint(); }
+      }, label));
+    });
+    box.appendChild(modeRow);
+
+    /* customer picker for udhaar */
+    if (payMode === 'udhar') {
+      const custBox = h('div', { style: 'margin-bottom:14px' });
+      const sel = h('select', {
+        onchange: e => { payCustomer = e.target.value || null; }
+      }, h('option', { value: '' }, '— ग्राहक चुनें —'));
+      S.customers.forEach(c => {
+        const b = balanceOf(c.id);
+        sel.appendChild(h('option', { value: c.id },
+          c.name + (b > 0 ? ' (बकाया ' + fmt(b) + ')' : '')));
+      });
+      if (payCustomer) sel.value = payCustomer;
+      custBox.appendChild(field('ग्राहक', sel));
+      custBox.appendChild(h('button', {
+        class: 'btn btn-sm btn-block',
+        onclick: () => { closeSheet(); openQuickUdhaar('', '', true); }
+      }, '+ नया ग्राहक जोड़ें'));
+      box.appendChild(custBox);
+    }
+
+    box.appendChild(h('button', {
+      class: 'btn btn-primary btn-block',
+      style: 'margin-top:6px',
+      onclick: () => saveBill(payMode, payCustomer)
+    }, 'बिल सेव करें ✓'));
+  }
+
+  paint();
+  openSheet('बिल', box);
+}
+
+function saveBill(mode, customerId) {
+  const entries = Object.entries(cart);
+  if (!entries.length) { toast('कार्ट खाली है'); return; }
+
+  const items = entries.map(([id, qty]) => {
+    const p = getProd(id);
+    return { productId: id, name: p.name, qty, price: p.price, cost: p.cost };
+  });
+
+  if (mode === 'udhar' && !customerId) {
+    toast('ग्राहक चुनें या नया जोड़ें');
+    return;
+  }
+
+  const total = items.reduce((a, i) => a + i.qty * i.price, 0);
+  const profit = items.reduce((a, i) => a + i.qty * (i.price - i.cost), 0);
+
+  items.forEach(i => deductStock(getProd(i.productId), i.qty));
+
+  S.sales.push({
+    id: uid(), ts: Date.now(), items, total, profit,
+    mode, customerId: customerId || null
+  });
+
+  if (mode === 'udhar') {
+    S.ledger.push({
+      id: uid(), customerId, type: 'credit',
+      amount: total, ts: Date.now(), note: 'बिल'
+    });
+  }
+
+  cart = {};
+  save();
+  closeSheet();
+  setTab('today');
+  toast('बिल सेव हो गया ✓');
+}
+
+/* ============================================================
+   STOCK TAB
+   ============================================================ */
+let stockSearch = '';
+
+function renderStock() {
+  const wrap = h('div');
+
+  const search = h('input', {
+    type: 'search',
+    placeholder: '🔍 स्टॉक खोजें…',
+    value: stockSearch,
+    oninput: e => { stockSearch = e.target.value; paintStockList(); }
+  });
+  wrap.appendChild(h('div', { style: 'margin-bottom:12px' }, search));
+
+  const listWrap = h('div', { class: 'card' });
+  wrap.appendChild(listWrap);
+
+  function paintStockList() {
+    listWrap.innerHTML = '';
+    const q = stockSearch.trim().toLowerCase();
+    const list = S.products
+      .filter(p => !q || p.name.toLowerCase().includes(q))
+      .sort((a, b) => a.name.localeCompare(b.name, 'hi'));
+
+    if (!list.length) {
+      listWrap.appendChild(h('div', {
+        class: 'muted',
+        style: 'padding:28px;text-align:center'
+      }, 'कोई सामान नहीं'));
+      return;
+    }
+
+    list.forEach(p => {
+      const st = prodStock(p);
+      const badges = [];
+      if (st === 0) badges.push(h('span', { class: 'badge b-red' }, 'खत्म'));
+      else if (st <= p.minStock) badges.push(h('span', { class: 'badge b-amber' }, 'कम'));
+
+      let soonest = null;
+      p.batches.forEach(b => {
+        if (!b.expiry) return;
+        const d = daysUntil(b.expiry);
+        if (d !== null && d <= 7) {
+          if (soonest === null || d < soonest) soonest = d;
+        }
+      });
+      if (soonest !== null) {
+        badges.push(h('span', {
+          class: 'badge ' + (soonest <= 2 ? 'b-red' : 'b-amber')
+        }, soonest < 0 ? 'एक्सपायर्ड' : soonest + ' दिन'));
+      }
+      if (!badges.length && st > 0) {
+        badges.push(h('span', { class: 'badge b-green' }, 'ठीक'));
+      }
+
+      listWrap.appendChild(h('div', {
+        class: 'row',
+        style: 'cursor:pointer',
+        onclick: () => openProduct(p.id)
+      },
+        h('div', { style: 'flex:1;min-width:0' },
+          h('div', { style: 'font-weight:700' }, p.name),
+          h('div', { class: 'muted', style: 'font-size:12px' },
+            fmt(p.price) + ' · ' + p.unit + ' · स्टॉक ' + st)),
+        h('div', { style: 'display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end' }, badges)
+      ));
+    });
+  }
+  paintStockList();
+  return wrap;
+}
+
+function openProduct(id) {
+  const existing = id ? getProd(id) : null;
+  const box = h('div');
+
+  const nameI = h('input', { type: 'text', placeholder: 'जैसे: आटा 5kg', value: existing ? existing.name : '' });
+  const unitI = h('input', { type: 'text', value: existing ? existing.unit : 'पैक' });
+  const priceI = h('input', { type: 'number', inputmode: 'decimal', placeholder: '0', value: existing ? existing.price : '' });
+  const costI = h('input', { type: 'number', inputmode: 'decimal', placeholder: '0', value: existing ? existing.cost : '' });
+  const minI = h('input', { type: 'number', inputmode: 'numeric', value: existing ? existing.minStock : 3 });
+  const qtyI = h('input', { type: 'number', inputmode: 'numeric', placeholder: '0', value: '' });
+  const expI = h('input', { type: 'date' });
+
+  box.appendChild(field('सामान का नाम', nameI));
+  box.appendChild(h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
+    field('यूनिट', unitI),
+    field('कम स्टॉक चेतावनी', minI)
+  ));
+  box.appendChild(h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
+    field('बिक्री कीमत ₹', priceI),
+    field('खरीद कीमत ₹', costI)
+  ));
+
+  if (existing) {
+    const batchBox = h('div', {
+      class: 'card',
+      style: 'margin:6px 0 16px;background:#f8faf7;border-color:#e3e8e0'
+    },
+      h('div', { style: 'font-weight:800;margin-bottom:6px' },
+        'मौजूदा स्टॉक: ' + prodStock(existing) + ' ' + existing.unit)
+    );
+    existing.batches.forEach(b => {
+      const d = b.expiry ? daysUntil(b.expiry) : null;
+      batchBox.appendChild(h('div', {
+        class: 'muted',
+        style: 'font-size:12px;display:flex;justify-content:space-between;padding:3px 0'
+      },
+        h('span', {}, b.qty + ' ' + existing.unit),
+        h('span', {}, b.expiry
+          ? ('एक्सपायरी: ' + b.expiry + (d !== null ? ' (' + d + ' दिन)' : ''))
+          : 'कोई एक्सपायरी नहीं')
+      ));
+    });
+    box.appendChild(batchBox);
+  }
+
+  box.appendChild(h('div', { class: 'section-title' },
+    existing ? 'नया बैच जोड़ें' : 'शुरुआती स्टॉक'));
+  box.appendChild(h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:10px' },
+    field('मात्रा', qtyI),
+    field('एक्सपायरी (वैकल्पिक)', expI)
+  ));
+
+  box.appendChild(h('button', {
+    class: 'btn btn-primary btn-block',
+    style: 'margin-top:6px',
+    onclick: () => {
+      const name = nameI.value.trim();
+      if (!name) { toast('सामान का नाम लिखें'); return; }
+
+      let p = existing;
+      if (!p) {
+        p = {
+          id: uid(), name,
+          unit: unitI.value.trim() || 'पैक',
+          price: Number(priceI.value) || 0,
+          cost: Number(costI.value) || 0,
+          minStock: Number(minI.value) || 0,
+          batches: []
+        };
+        S.products.push(p);
+      } else {
+        p.name = name;
+        p.unit = unitI.value.trim() || 'पैक';
+        p.price = Number(priceI.value) || 0;
+        p.cost = Number(costI.value) || 0;
+        p.minStock = Number(minI.value) || 0;
+      }
+
+      const q = Number(qtyI.value) || 0;
+      if (q > 0) addStock(p, q, expI.value || null, p.cost);
+
+      save();
+      closeSheet();
+      render();
+      toast(existing ? 'सामान अपडेट ✓' : 'सामान जोड़ा गया ✓');
+    }
+  }, existing ? 'सेव करें' : 'सामान जोड़ें'));
+
+  if (existing) {
+    box.appendChild(h('button', {
+      class: 'btn btn-danger btn-block',
+      style: 'margin-top:10px',
+      onclick: () => {
+        if (!confirm('"' + existing.name + '" हटाना है?')) return;
+        S.products = S.products.filter(x => x.id !== existing.id);
+        save();
+        closeSheet();
+        render();
+        toast('हटा दिया');
+      }
+    }, 'सामान हटाएं'));
+  }
+
+  openSheet(existing ? 'सामान एडिट करें' : 'नया सामान', box);
+}
+
+/* ============================================================
+   UDHAAR TAB
+   ============================================================ */
+function renderUdhaar() {
+  const wrap = h('div');
+
+  wrap.appendChild(h('div', { class: 'card', style: 'background:#fff7ed;border-color:#fed7aa;margin-bottom:14px' },
+    h('div', { class: 'muted', style: 'font-size:12px;font-weight:800' }, 'कुल बकाया उधार'),
+    h('div', { style: 'font-size:30px;font-weight:800;color:var(--amber);letter-spacing:-1px' },
+      fmt(totalPending()))
+  ));
+
+  wrap.appendChild(h('div', { style: 'display:flex;gap:8px;margin-bottom:16px' },
+    h('button', {
+      class: 'btn btn-primary',
+      style: 'flex:1',
+      onclick: () => openQuickUdhaar('', '')
+    }, '✍️ उधार जोड़ें'),
+    h('button', {
+      class: 'btn',
+      style: 'flex:1',
+      onclick: () => voiceUdhaar()
+    }, '🎤 बोलकर जोड़ें')
+  ));
+
+  wrap.appendChild(h('div', { class: 'section-title' }, 'ग्राहक'));
+  const box = h('div', { class: 'card' });
+
+  if (!S.customers.length) {
+    box.appendChild(h('div', {
+      class: 'muted',
+      style: 'padding:28px;text-align:center'
+    }, 'अभी कोई ग्राहक नहीं। ऊपर से जोड़ें।'));
+  } else {
+    const sorted = S.customers.slice().sort((a, b) => balanceOf(b.id) - balanceOf(a.id));
+    sorted.forEach(c => {
+      const bal = balanceOf(c.id);
+      box.appendChild(h('div', {
+        class: 'row',
+        style: 'cursor:pointer',
+        onclick: () => openCustomer(c.id)
+      },
+        h('div', { style: 'flex:1;min-width:0' },
+          h('div', { style: 'font-weight:700' }, c.name),
+          h('div', { class: 'muted', style: 'font-size:12px' },
+            c.phone || 'फ़ोन नहीं')),
+        h('div', { style: 'text-align:right' },
+          h('div', {
+            style: 'font-weight:800;color:' + (bal > 0 ? 'var(--amber)' : 'var(--green)')
+          }, fmt(bal)),
+          h('span', { class: 'badge ' + (bal > 0 ? 'b-amber' : 'b-green') },
+            bal > 0 ? 'बकाया' : 'साफ'))
+      ));
+    });
+  }
+  wrap.appendChild(box);
+
+  return wrap;
+}
+
+/* ---- voice parsing ---- */
+function parseUdhaar(txt) {
+  const m = txt.match(/(\d+(?:\.\d+)?)/);
+  const amount = m ? Number(m[1]) : '';
+  let name = txt
+    .replace(/\d+(?:\.\d+)?/g, ' ')
+    .replace(/(रुपये|रुपए|रुपया|का|के|को|ने|उधार|उधारा|लिया|लिये|दिया|दे|देना|है|हैं)/g, ' ')
+    .replace(/\b(rupee|rupaye|rupaya|rs|ka|ke|ko|ne|udhaar|udhar|liya|liye|diya|de|dena|hai|hai)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { name, amount };
+}
+
+function startVoice(onResult) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    toast('इस फ़ोन में आवाज़ सुविधा नहीं है');
+    return;
+  }
+  const r = new SR();
+  r.lang = 'hi-IN';
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+  toast('सुन रहा हूँ… बोलिए');
+  r.onresult = e => onResult(e.results[0][0].transcript);
+  r.onerror = () => toast('आवाज़ समझ नहीं आई — फिर कोशिश करें');
+  try { r.start(); } catch (e) { toast('माइक नहीं चल पाया'); }
+}
+
+function voiceUdhaar() {
+  startVoice(txt => {
+    const { name, amount } = parseUdhaar(txt);
+    toast('समझा: ' + (name || '?') + ' — ' + (amount || '?'));
+    openQuickUdhaar(name, amount);
+  });
+}
+
+function openQuickUdhaar(name, amount, fromBill) {
+  const box = h('div');
+  const nameI = h('input', { type: 'text', placeholder: 'ग्राहक का नाम', value: name || '' });
+  const amtI = h('input', { type: 'number', inputmode: 'decimal', placeholder: 'राशि ₹', value: amount || '' });
+
+  box.appendChild(h('button', {
+    class: 'btn btn-block',
+    style: 'margin-bottom:14px',
+    onclick: () => {
+      startVoice(txt => {
+        const p = parseUdhaar(txt);
+        if (p.name) nameI.value = p.name;
+        if (p.amount) amtI.value = p.amount;
+        toast('भर दिया — जाँच लें');
+      });
+    }
+  }, '🎤 बोलकर भरें'));
+
+  box.appendChild(field('ग्राहक का नाम', nameI));
+  box.appendChild(field('उधार राशि ₹', amtI));
+
+  box.appendChild(h('button', {
+    class: 'btn btn-primary btn-block',
+    onclick: () => {
+      const n = nameI.value.trim();
+      const amt = Number(amtI.value) || 0;
+      if (!n) { toast('ग्राहक का नाम लिखें'); return; }
+      if (amt <= 0) { toast('राशि डालें'); return; }
+
+      const c = findOrCreateCustomer(n, '');
+      S.ledger.push({
+        id: uid(), customerId: c.id, type: 'credit',
+        amount: amt, ts: Date.now(), note: 'उधार'
+      });
+      save();
+      closeSheet();
+      render();
+      toast(c.name + ' — ' + fmt(amt) + ' उधार दर्ज ✓');
+    }
+  }, 'उधार दर्ज करें'));
+
+  openSheet(fromBill ? 'नया ग्राहक + उधार' : 'उधार जोड़ें', box);
+}
+
+function openCustomer(id) {
+  const c = getCust(id);
+  if (!c) return;
+  const bal = balanceOf(c.id);
+  const box = h('div');
+
+  box.appendChild(h('div', {
+    class: 'card',
+    style: 'background:#fff7ed;border-color:#fed7aa;margin-bottom:14px'
+  },
+    h('div', { class: 'muted', style: 'font-size:12px;font-weight:800' }, 'बकाया'),
+    h('div', { style: 'font-size:32px;font-weight:800;color:var(--amber);letter-spacing:-1px' },
+      fmt(bal))
+  ));
+
+  box.appendChild(h('div', { style: 'display:flex;gap:8px;margin-bottom:16px' },
+    h('button', {
+      class: 'btn btn-primary',
+      style: 'flex:1',
+      onclick: () => openPayment(c.id)
+    }, '💰 भुगतान लें'),
+    h('button', {
+      class: 'btn',
+      style: 'flex:1',
+      onclick: () => sendReminder(c)
+    }, '📱 याद दिलाएं')
+  ));
+
+  box.appendChild(h('div', { class: 'section-title' }, 'लेन-देन'));
+  const entries = S.ledger
+    .filter(e => e.customerId === c.id)
+    .sort((a, b) => b.ts - a.ts);
+
+  if (!entries.length) {
+    box.appendChild(h('div', { class: 'muted', style: 'padding:14px 0' }, 'कोई लेन-देन नहीं'));
+  } else {
+    const listBox = h('div', { class: 'card' });
+    entries.forEach(e => {
+      const isCredit = e.type === 'credit';
+      listBox.appendChild(h('div', { class: 'row' },
+        h('div', {},
+          h('div', { style: 'font-weight:700;font-size:14px' },
+            isCredit ? 'उधार' : 'भुगतान'),
+          h('div', { class: 'muted', style: 'font-size:11px' },
+            new Date(e.ts).toLocaleDateString('hi-IN', {
+              day: 'numeric', month: 'short', year: 'numeric'
+            }) + ' · ' +
+            new Date(e.ts).toLocaleTimeString('hi-IN', {
+              hour: '2-digit', minute: '2-digit'
+            }))),
+        h('div', {
+          style: 'font-weight:800;color:' + (isCredit ? 'var(--red)' : 'var(--green)')
+        }, (isCredit ? '+' : '−') + fmt(e.amount))
+      ));
+    });
+    box.appendChild(listBox);
+  }
+
+  /* edit fields */
+  box.appendChild(h('div', { class: 'section-title' }, 'ग्राहक जानकारी'));
+  const phoneI = h('input', { type: 'tel', inputmode: 'tel', placeholder: '9876543210', value: c.phone || '' });
+  box.appendChild(field('फ़ोन नंबर (WhatsApp)', phoneI));
+
+  box.appendChild(h('button', {
+    class: 'btn btn-block',
+    onclick: () => {
+      c.phone = phoneI.value.trim();
+      save();
+      closeSheet();
+      render();
+      toast('सेव हो गया ✓');
+    }
+  }, 'फ़ोन सेव करें'));
+
+  box.appendChild(h('button', {
+    class: 'btn btn-danger btn-block',
+    style: 'margin-top:10px',
+    onclick: () => {
+      if (!confirm(c.name + ' को हटाना है? उनका पूरा लेन-देन हट जाएगा।')) return;
+      S.customers = S.customers.filter(x => x.id !== c.id);
+      S.ledger = S.ledger.filter(e => e.customerId !== c.id);
+      save();
+      closeSheet();
+      render();
+      toast('हटा दिया');
+    }
+  }, 'ग्राहक हटाएं'));
+
+  openSheet(c.name, box);
+}
+
+function openPayment(cid) {
+  const c = getCust(cid);
+  if (!c) return;
+  const bal = Math.max(0, balanceOf(cid));
+  const amtI = h('input', {
+    type: 'number', inputmode: 'decimal',
+    placeholder: 'राशि', value: bal || ''
+  });
+  const box = h('div');
+  box.appendChild(h('div', {
+    class: 'muted',
+    style: 'margin-bottom:12px;font-size:13px'
+  }, 'बकाया: ' + fmt(bal)));
+  box.appendChild(field('कितना पैसा मिला? ₹', amtI));
+  box.appendChild(h('button', {
+    class: 'btn btn-primary btn-block',
+    onclick: () => {
+      const amt = Number(amtI.value) || 0;
+      if (amt <= 0) { toast('राशि डालें'); return; }
+      S.ledger.push({
+        id: uid(), customerId: cid, type: 'payment',
+        amount: amt, ts: Date.now(), note: 'भुगतान'
+      });
+      save();
+      closeSheet();
+      render();
+      toast('भुगतान दर्ज ✓');
+    }
+  }, 'दर्ज करें'));
+  openSheet(c.name + ' — भुगतान', box);
+}
+
+function sendReminder(c) {
+  const bal = balanceOf(c.id);
+  if (!c.phone) { toast('पहले फ़ोन नंबर सेव करें'); return; }
+  const msg = 'नमस्ते ' + c.name + ' जी 🙏\n' +
+    S.shop.name + ' पर आपका बकाया ' + fmt(bal) + ' है।\n' +
+    'कृपया भुगतान कर दें। धन्यवाद!';
+  const phone = c.phone.replace(/\D/g, '');
+  window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function openSettings() {
+  const box = h('div');
+  const nameI = h('input', { type: 'text', value: S.shop.name });
+
+  box.appendChild(field('दुकान का नाम', nameI));
+  box.appendChild(h('button', {
+    class: 'btn btn-primary btn-block',
+    onclick: () => {
+      S.shop.name = nameI.value.trim() || 'मेरा किराना स्टोर';
+      save();
+      render();
+      closeSheet();
+      toast('सेव हो गया ✓');
+    }
+  }, 'नाम सेव करें'));
+
+  box.appendChild(h('div', { class: 'section-title' }, 'बैकअप'));
+  box.appendChild(h('button', {
+    class: 'btn btn-block',
+    style: 'margin-bottom:8px',
+    onclick: () => {
+      const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'kirana-backup-' + todayISO() + '.json';
+      a.click();
+      toast('बैकअप डाउनलोड हो गया');
+    }
+  }, '⬇️ डेटा डाउनलोड करें'));
+
+  const fileI = h('input', {
+    type: 'file', accept: '.json',
+    style: 'padding:8px',
+    onchange: e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (!data.products) throw new Error('bad');
+          S = data;
+          save();
+          render();
+          closeSheet();
+          toast('बैकअप वापस आ गया ✓');
+        } catch (err) {
+          toast('फ़ाइल सही नहीं है');
+        }
+      };
+      r.readAsText(f);
+    }
+  });
+  box.appendChild(h('label', { class: 'field' },
+    h('span', {}, 'बैकअप वापस लाएं'),
+    fileI
+  ));
+
+  box.appendChild(h('div', { class: 'section-title' }, 'खतरनाक'));
+  box.appendChild(h('button', {
+    class: 'btn btn-danger btn-block',
+    onclick: () => {
+      if (!confirm('सारा डेटा मिटाकर शुरुआत से शुरू करें?')) return;
+      localStorage.removeItem(KEY);
+      S = defaultState();
+      save();
+      closeSheet();
+      setTab('today');
+      toast('सब कुछ रीसेट हो गया');
+    }
+  }, 'सारा डेटा मिटाएं'));
+
+  openSheet('सेटिंग', box);
+}
+
+/* ============================================================
+   RENDER ENGINE
+   ============================================================ */
+function setTab(t) {
+  S.tab = t;
+  save();
+  window.scrollTo(0, 0);
+  render();
+}
+
+function render() {
+  /* tabbar */
+  document.querySelectorAll('.tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === S.tab);
+  });
+
+  /* header */
+  $('#shopName').textContent = S.shop.name;
+  $('#todayDate').textContent = new Date().toLocaleDateString('hi-IN', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  });
+
+  /* view */
+  const view = $('#view');
+  const map = {
+    today: renderToday,
+    billing: renderBilling,
+    stock: renderStock,
+    udhaar: renderUdhaar
+  };
+  view.innerHTML = '';
+  view.appendChild((map[S.tab] || renderToday)());
+
+  /* FAB */
+  const fab = $('#fab');
+  if (S.tab === 'stock') {
+    fab.style.display = 'flex';
+    fab.onclick = () => openProduct(null);
+  } else if (S.tab === 'udhaar') {
+    fab.style.display = 'flex';
+    fab.onclick = () => openQuickUdhaar('', '');
+  } else {
+    fab.style.display = 'none';
+  }
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+document.querySelectorAll('.tab').forEach(b => {
+  b.addEventListener('click', () => setTab(b.dataset.tab));
+});
+$('#settingsBtn').addEventListener('click', openSettings);
+
+/* keyboard-friendly: Esc closes sheet */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSheet();
+});
+
+render();
+</script>
+</body>
+</html>
